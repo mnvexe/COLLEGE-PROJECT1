@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUIZIMANIA!!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'orbitron': ['Orbitron', 'sans-serif'],
+                        'rajdhani': ['Rajdhani', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Scanline Effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 2px,
+                rgba(0, 0, 0, 0.2) 3px,
+                rgba(0, 0, 0, 0.2) 4px
+            );
+        }
+
+        /* CRT Flicker */
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            5% { opacity: 0.95; }
+            10% { opacity: 0.9; }
+            15% { opacity: 0.95; }
+            20% { opacity: 0.98; }
+            50% { opacity: 0.95; }
+            80% { opacity: 0.9; }
+            100% { opacity: 0.97; }
+        }
+
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.3) 100%);
+            animation: flicker 0.15s infinite;
+        }
+
+        /* Neon Colors */
+        .neon-cyan { color: #00fff9; text-shadow: 0 0 5px #00fff9, 0 0 10px #00fff9; }
+        .neon-pink { color: #ff00ff; text-shadow: 0 0 5px #ff00ff, 0 0 10px #ff00ff; }
+        .neon-orange { color: #d1f7ff; text-shadow: 0 0 5px #ff9d00; }
+
+        /* Glitch Effect */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .glitch-text:hover {
+            animation: glitch 0.3s linear infinite;
+        }
+
+        /* Rain Effect */
+        .rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cline x1='10' y1='0' x2='10' y2='100' stroke='%2300fff9' stroke-width='0.5' opacity='0.1'/%3E%3Cline x1='30' y1='0' x2='30' y2='100' stroke='%2300fff9' stroke-width='0.5' opacity='0.05'/%3E%3Cline x1='60' y1='0' x2='60' y2='100' stroke='%2300fff9' stroke-width='0.5' opacity='0.08'/%3E%3Cline x1='90' y1='0' x2='90' y2='100' stroke='%2300fff9' stroke-width='0.5' opacity='0.1'/%3E%3C/svg%3E");
+            animation: rain 0.2s linear infinite;
+        }
+
+        @keyframes rain {
+            0% { background-position: 0 0; }
+            100% { background-position: 20px 40px; }
+        }
+
+        /* Tech Borders */
+        .tech-border {
+            position: relative;
+            background: rgba(0, 20, 30, 0.6);
+            border: 1px solid rgba(0, 255, 249, 0.3);
+            clip-path: polygon(
+                0 0, 
+                100% 0, 
+                100% calc(100% - 20px), 
+                calc(100% - 20px) 100%, 
+                0 100%
+            );
+        }
+
+        .tech-border::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            border-bottom: 2px solid #00fff9;
+            transform: rotate(45deg) translate(-10px, 10px);
+        }
+
+        /* Corner Brackets */
+        .bracket-box {
+            position: relative;
+            padding: 2rem;
+        }
+        .bracket-box::before, .bracket-box::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: #00fff9;
+            border-style: solid;
+            transition: all 0.3s ease;
+        }
+        .bracket-box::before {
+            top: 0; left: 0;
+            border-width: 2px 0 0 2px;
+        }
+        .bracket-box::after {
+            bottom: 0; right: 0;
+            border-width: 0 2px 2px 0;
+        }
+
+        /* Input Styling */
+        .neon-input {
+            background: rgba(0, 10, 20, 0.8);
+            border: 1px solid rgba(0, 255, 249, 0.2);
+            color: #00fff9;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+        }
+
+        .neon-input:focus {
+            outline: none;
+            border-color: #00fff9;
+            box-shadow: 0 0 15px rgba(0, 255, 249, 0.3), inset 0 0 10px rgba(0, 255, 249, 0.1);
+        }
+
+        .neon-input::placeholder {
+            color: rgba(0, 255, 249, 0.4);
+            font-weight: 400;
+        }
+
+        /* Button Styling */
+        .neon-btn {
+            position: relative;
+            background: transparent;
+            border: 1px solid #ff00ff;
+            color: #ff00ff;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .neon-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 255, 0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .neon-btn:hover::before {
+            left: 100%;
+        }
+
+        .neon-btn:hover {
+            background: rgba(255, 0, 255, 0.1);
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.4);
+            text-shadow: 0 0 5px #ff00ff;
+        }
+
+        /* Spinner */
+        .spinner {
+            border: 2px solid rgba(0, 255, 249, 0.2);
+            border-top-color: #00fff9;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Page Transitions */
+        #loginPage, #dashboardPage { transition: opacity 0.5s ease; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #00fff9; }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+
+    <!-- Global Overlays -->
+    <div class="scanlines"></div>
+    <div class="crt-overlay"></div>
+    <div class="rain"></div>
+
+    <!-- Background Grid -->
+    <div class="fixed inset-0 z-0 opacity-20" style="background-image: linear-gradient(rgba(0, 255, 249, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 249, 0.1) 1px, transparent 1px); background-size: 50px 50px;"></div>
+
+    <!-- ========================================= -->
+    <!-- LOGIN PAGE                                -->
+    <!-- ========================================= -->
+    <div id="loginPage" class="relative z-10 min-h-screen flex items-center justify-center p-6">
+        
+        <!-- Decorative Blimps -->
+        <div class="fixed top-10 left-10 opacity-50 text-xs font-orbitron tracking-widest rotate-90 origin-left">
+            <span class="text-cyan-400">MNV.CORP // SECURELINES</span>
+        </div>
+
+        <div class="w-full max-w-md">
+            
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="inline-block mb-4">
+                    <i data-lucide="hexagon" class="w-12 h-12 text-cyan-400 mx-auto animate-pulse"></i>
+                </div>
+                <h1 class="font-orbitron text-4xl tracking-wider glitch-text">
+                    <span class="neon-red">SECURITY</span> <span class="neon-white">INTERFACE</span>
+                </h1>
+                <div class="h-px w-32 bg-gradient-to-r from-transparent via-cyan-400 to-transparent mx-auto mt-4 opacity-70"></div>
+                <p class="text-cyan-400/60 text-sm tracking-[0.3em] uppercase mt-4 font-rajdhani">Identity Verification Required</p>
+            </div>
+
+            <!-- Login Card -->
+            <div class="tech-border p-8 backdrop-blur-sm">
+                <form id="loginForm" class="space-y-6">
+                    
+                    <!-- Error Message -->
+                    <div id="errorMessage" class="hidden p-3 bg-red-900/20 border border-red-500/50 rounded-sm">
+                        <p class="text-red-400 text-xs tracking-wider font-orbitron flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                            ACCESS DENIED // INVALID CREDENTIALS
+                        </p>
+                    </div>
+
+                    <!-- ID Input -->
+                    <div>
+                        <label class="block text-xs font-orbitron text-cyan-400/80 mb-2 tracking-wider">CODE NAME</label>
+                        <div class="relative">
+                            <input type="text" id="username" class="neon-input w-full p-4 text-lg uppercase tracking-widest" placeholder="ENTER ID" required>
+                            <div class="absolute right-0 top-0 h-full w-1 bg-cyan-400/20"></div>
+                        </div>
+                    </div>
+
+                    <!-- Password Input -->
+                    <div>
+                        <label class="block text-xs font-orbitron text-cyan-400/80 mb-2 tracking-wider">PASSKEY</label>
+                        <div class="relative">
+                            <input type="password" id="password" class="neon-input w-full p-4 text-lg tracking-widest" placeholder="ENTER KEY" required>
+                            <button type="button" id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 text-cyan-400/50 hover:text-cyan-400 transition-colors">
+                                <i data-lucide="eye" class="w-5 h-5" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitBtn" class="neon-btn w-full py-4 mt-8 flex items-center justify-center gap-3">
+                        <span id="btnText">INITIATE SEQUENCE</span>
+                        <i data-lucide="chevrons-right" class="w-5 h-5" id="btnArrow"></i>
+                        <div id="btnSpinner" class="hidden spinner w-5 h-5"></div>
+                    </button>
+
+                </form>
+
+                <div class="mt-6 text-center">
+                    <p class="text-[10px] text-cyan-400/30 tracking-wider">MNV.CORP // SECURELINES</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- DASHBOARD PAGE (Hidden by default)        -->
+    <!-- ========================================= -->
+    <div id="dashboardPage" class="hidden relative z-10">
+        
+       
+            
+            <!-- User Info (Moved Logout button out of here) -->
+            <div class="ml-auto flex items-center gap-6">
+                <div class="text-right">
+                     padding: 1rem;
+                    <p class="text-xs text-gray-500 font-rajdhani">OPERATIVE</p>
+                    <br>
+                    <p class="text-sm font-orbitron text-white tracking-wider"><center>LAVYA</center></p>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="pt-20 min-h-screen pb-24">
+            
+            <!-- ========================================= -->
+            <!-- PASTE YOUR LAVYA.TXT CODE BELOW THIS LINE -->
+            <!-- ========================================= -->
+             <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QUIZIMANIA - A Fun Platform </title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #050508;
+      --bg-surface: #0a0a10;
+      --bg-card: #0f0f18;
+      --fg: #e8e8f0;
+      --fg-muted: #6b6b80;
+      --accent-cyan: #00e5ff;
+      --accent-magenta: #ff0080;
+      --accent-orange: #ff6b35;
+      --accent-green: #00ff88;
+      --accent-red: #ff3366;
+      --border: rgba(0, 229, 255, 0.15);
+      --glow-cyan: rgba(0, 229, 255, 0.4);
+      --glow-magenta: rgba(255, 0, 128, 0.4);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'IBM Plex Mono', monospace;
+      background: var(--bg-deep);
+      color: var(--fg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Scanlines */
+    .scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.1) 2px,
+        rgba(0, 0, 0, 0.1) 4px
+      );
+    }
+
+    /* Film Grain */
+    .film-grain {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      animation: grain 0.3s steps(1) infinite;
+    }
+
+    @keyframes grain {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-2%, -2%); }
+      20% { transform: translate(2%, 2%); }
+      30% { transform: translate(-1%, 1%); }
+      40% { transform: translate(1%, -1%); }
+      50% { transform: translate(-2%, 1%); }
+      60% { transform: translate(2%, -2%); }
+      70% { transform: translate(-1%, -1%); }
+      80% { transform: translate(1%, 1%); }
+      90% { transform: translate(-2%, -2%); }
+    }
+
+    /* Neon Effects */
+    .neon-cyan {
+      color: var(--accent-cyan);
+      text-shadow: 0 0 5px var(--accent-cyan), 0 0 10px var(--accent-cyan), 0 0 20px var(--glow-cyan);
+    }
+
+    .neon-magenta {
+      color: var(--accent-magenta);
+      text-shadow: 0 0 5px var(--accent-magenta), 0 0 10px var(--accent-magenta), 0 0 20px var(--glow-magenta);
+    }
+
+    .neon-green {
+      color: var(--accent-green);
+      text-shadow: 0 0 5px var(--accent-green), 0 0 10px var(--accent-green);
+    }
+
+    .neon-red {
+      color: var(--accent-red);
+      text-shadow: 0 0 5px var(--accent-red), 0 0 10px var(--accent-red);
+    }
+
+    /* Glitch Effect */
+    .glitch {
+      position: relative;
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.8;
+    }
+
+    .glitch::before {
+      color: var(--accent-cyan);
+      animation: glitch-1 3s infinite linear alternate-reverse;
+      clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    }
+
+    .glitch::after {
+      color: var(--accent-magenta);
+      animation: glitch-2 2s infinite linear alternate-reverse;
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    }
+
+    @keyframes glitch-1 {
+      0%, 100% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(2px, -2px); }
+      60% { transform: translate(-1px, 1px); }
+      80% { transform: translate(1px, -1px); }
+    }
+
+    @keyframes glitch-2 {
+      0%, 100% { transform: translate(0); }
+      20% { transform: translate(2px, -2px); }
+      40% { transform: translate(-2px, 2px); }
+      60% { transform: translate(1px, -1px); }
+      80% { transform: translate(-1px, 1px); }
+    }
+
+    /* Buttons */
+    .btn-cyber {
+      position: relative;
+      padding: 0.75rem 1.5rem;
+      background: transparent;
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .btn-cyber::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      opacity: 0.2;
+      transition: left 0.5s ease;
+    }
+
+    .btn-cyber:hover::before {
+      left: 100%;
+    }
+
+    .btn-cyber:hover {
+      background: rgba(0, 229, 255, 0.1);
+      box-shadow: 0 0 20px var(--glow-cyan), inset 0 0 20px rgba(0, 229, 255, 0.05);
+    }
+
+    .btn-cyber:active {
+      transform: scale(0.98);
+    }
+
+    .btn-magenta {
+      border-color: var(--accent-magenta);
+      color: var(--accent-magenta);
+    }
+
+    .btn-magenta:hover {
+      background: rgba(255, 0, 128, 0.1);
+      box-shadow: 0 0 20px var(--glow-magenta), inset 0 0 20px rgba(255, 0, 128, 0.05);
+    }
+
+    .btn-magenta::before {
+      background: linear-gradient(90deg, transparent, var(--accent-magenta), transparent);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.3), transparent);
+    }
+
+    /* Page Sections */
+    .page-section {
+      display: none;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    /* Hub Cards */
+    .hub-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hub-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.1), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .hub-card:hover::after {
+      left: 100%;
+    }
+
+    .hub-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 10px 40px rgba(0, 229, 255, 0.15);
+    }
+
+    /* Quiz Options */
+    .quiz-option {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 229, 255, 0.05);
+    }
+
+    .quiz-option.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 229, 255, 0.1);
+      box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.1);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--accent-green);
+      background: rgba(0, 255, 136, 0.1);
+    }
+
+    .quiz-option.wrong {
+      border-color: var(--accent-red);
+      background: rgba(255, 51, 102, 0.1);
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+      transition: width 0.3s ease;
+    }
+
+    /* Calculator */
+    .calc-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.25rem;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .calc-btn:hover {
+      background: rgba(0, 229, 255, 0.1);
+      border-color: var(--accent-cyan);
+    }
+
+    .calc-btn:active {
+      transform: scale(0.95);
+    }
+
+    .calc-btn.operator {
+      background: rgba(255, 0, 128, 0.1);
+      border-color: rgba(255, 0, 128, 0.3);
+      color: var(--accent-magenta);
+    }
+
+    .calc-btn.operator:hover {
+      background: rgba(255, 0, 128, 0.2);
+    }
+
+    .calc-btn.equals {
+      background: rgba(0, 229, 255, 0.1);
+      border-color: rgba(0, 229, 255, 0.3);
+      color: var(--accent-cyan);
+    }
+
+    /* Chat */
+    .chat-message {
+      max-width: 80%;
+      padding: 0.75rem 1rem;
+      border-radius: 2px;
+      margin-bottom: 0.5rem;
+    }
+
+    .chat-message.user {
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      margin-left: auto;
+    }
+
+    .chat-message.bot {
+      background: rgba(255, 0, 128, 0.1);
+      border: 1px solid rgba(255, 0, 128, 0.3);
+    }
+
+    .chat-query-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--fg-muted);
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .chat-query-btn:hover {
+      background: rgba(0, 229, 255, 0.1);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Snake Game */
+    #snake-canvas {
+      border: 2px solid var(--accent-cyan);
+      box-shadow: 0 0 30px var(--glow-cyan);
+    }
+
+    /* Animations */
+    .fade-in {
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Timer Animation */
+    .timer-critical {
+      animation: timer-pulse 0.5s infinite;
+    }
+
+    @keyframes timer-pulse {
+      0%, 100% { color: var(--accent-red); }
+      50% { color: var(--fg); }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-deep);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-cyan);
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .glitch::before,
+      .glitch::after,
+      .film-grain {
+        animation: none;
+      }
+      
+      * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .page-section {
+        padding: 1rem;
+      }
+      
+      .hub-card {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Overlays -->
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 left-0 right-0 z-50 px-4 py-3" style="background: rgba(5, 5, 8, 0.95); border-bottom: 1px solid var(--border);">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button onclick="showSection('hub')" class="font-['Orbitron'] text-sm tracking-wider neon-cyan hover:opacity-80 transition-opacity">
+          MNV-6
+        </button>
+        <span class="hidden sm:inline text-xs" style="color: var(--fg-muted)">A Fun Platform</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs" style="color: var(--fg-muted)">STATUS:</span>
+        <span class="w-2 h-2 rounded-full pulse" style="background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green);"></span>
+        <span class="text-xs neon-green">ONLINE</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HUB Section -->
+  <section id="hub" class="page-section active pt-20">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12">
+        <h1 class="font-['Orbitron'] text-3xl md:text-5xl font-black tracking-wider mb-4 glitch" data-text="QUIZIMANIA">
+          QUIZIMANIA
+        </h1>
+        <p class="text-sm md:text-base" style="color: var(--fg-muted)">
+          Select your interface module to begin
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+        <!-- Quiz Module -->
+        <div class="hub-card" onclick="showSection('quiz-mode')">
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <svg class="w-8 h-8" style="color: var(--accent-cyan)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <h3 class="font-['Orbitron'] text-lg font-bold tracking-wider">QUIZ PROTOCOL</h3>
+            </div>
+            <p class="text-sm" style="color: var(--fg-muted)">Three competition modes. Test your knowledge against the system.</p>
+            <div class="mt-4 flex gap-2">
+              <span class="text-xs px-2 py-1" style="background: rgba(0, 229, 255, 0.1); color: var(--accent-cyan)">SPEED</span>
+              <span class="text-xs px-2 py-1" style="background: rgba(255, 0, 128, 0.1); color: var(--accent-magenta)">SURVIVAL</span>
+              <span class="text-xs px-2 py-1" style="background: rgba(0, 255, 136, 0.1); color: var(--accent-green)">CLASSIC</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Snake Game -->
+        <div class="hub-card" onclick="showSection('snake')">
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <svg class="w-8 h-8" style="color: var(--accent-green)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <h3 class="font-['Orbitron'] text-lg font-bold tracking-wider">SERPENT PROTOCOL</h3>
+            </div>
+            <p class="text-sm" style="color: var(--fg-muted)">Classic neural training simulation. Consume data nodes to grow.</p>
+            <div class="mt-4">
+              <span class="text-xs px-2 py-1" style="background: rgba(0, 255, 136, 0.1); color: var(--accent-green)">ARCADE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculator -->
+        <div class="hub-card" onclick="showSection('calculator')">
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <svg class="w-8 h-8" style="color: var(--accent-orange)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+              </svg>
+              <h3 class="font-['Orbitron'] text-lg font-bold tracking-wider">CALCULATION UNIT</h3>
+            </div>
+            <p class="text-sm" style="color: var(--fg-muted)">Arithmetic processing module for complex computations.</p>
+            <div class="mt-4">
+              <span class="text-xs px-2 py-1" style="background: rgba(255, 107, 53, 0.1); color: var(--accent-orange)">UTILITY</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chatbot 1 -->
+        <div class="hub-card" onclick="showSection('chatbot1')">
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <svg class="w-8 h-8" style="color: var(--accent-cyan)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+              </svg>
+              <h3 class="font-['Orbitron'] text-lg font-bold tracking-wider">UNIT-7 INTERFACE</h3>
+            </div>
+            <p class="text-sm" style="color: var(--fg-muted)">Operational assistant. Platform guidance and system queries.</p>
+            <div class="mt-4">
+              <span class="text-xs px-2 py-1" style="background: rgba(0, 229, 255, 0.1); color: var(--accent-cyan)">ASSISTANT</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chatbot 2 -->
+        <div class="hub-card" onclick="showSection('chatbot2')">
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <svg class="w-8 h-8" style="color: var(--accent-magenta)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+              <h3 class="font-['Orbitron'] text-lg font-bold tracking-wider">MNV-6 AI</h3>
+            </div>
+            <p class="text-sm" style="color: var(--fg-muted)">Advanced query processor. Deep system knowledge base.</p>
+            <div class="mt-4">
+              <span class="text-xs px-2 py-1" style="background: rgba(255, 0, 128, 0.1); color: var(--accent-magenta)">AI CORE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Card -->
+        <div class="hub-card" style="cursor: default;">
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+              <svg class="w-8 h-8" style="color: var(--fg-muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+              <h3 class="font-['Orbitron'] text-lg font-bold tracking-wider" style="color: var(--fg-muted)">TOPMAN RecordRoom</h3>
+            </div>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span style="color: var(--fg-muted)">Total Sessions:</span>
+                <span class="neon-cyan" id="total-sessions">0</span>
+              </div>
+              <div class="flex justify-between">
+                <span style="color: var(--fg-muted)">High Score:</span>
+                <span class="neon-green" id="high-score">0</span>
+              </div>
+              <div class="flex justify-between">
+                <span style="color: var(--fg-muted)">Snake Best:</span>
+                <span class="neon-magenta" id="snake-best">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quiz Mode Selection -->
+  <section id="quiz-mode" class="page-section pt-20">
+    <div class="max-w-4xl mx-auto">
+      <button onclick="showSection('hub')" class="mb-8 text-sm flex items-center gap-2" style="color: var(--fg-muted)">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Return to Hub
+      </button>
+
+      <h2 class="font-['Orbitron'] text-2xl md:text-3xl font-bold tracking-wider mb-2 neon-cyan">SELECT PROTOCOL</h2>
+      <p class="text-sm mb-8" style="color: var(--fg-muted)">Choose your competition mode</p>
+
+      <div class="space-y-4">
+        <!-- Speed Mode -->
+        <div class="hub-card" onclick="startQuiz('speed')">
+          <div class="relative z-10 flex items-start gap-4">
+            <div class="w-16 h-16 flex items-center justify-center border" style="border-color: var(--accent-cyan); background: rgba(0, 229, 255, 0.1);">
+              <svg class="w-8 h-8 neon-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-['Orbitron'] text-lg font-bold tracking-wider mb-2">SPEED PROTOCOL</h3>
+              <p class="text-sm mb-3" style="color: var(--fg-muted)">10 questions. 15 seconds each. Fast decisions required.</p>
+              <div class="flex gap-4 text-xs">
+                <span style="color: var(--accent-cyan)">Time: 15s/question</span>
+                <span style="color: var(--fg-muted)">Questions: 10</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Survival Mode -->
+        <div class="hub-card" onclick="startQuiz('survival')">
+          <div class="relative z-10 flex items-start gap-4">
+            <div class="w-16 h-16 flex items-center justify-center border" style="border-color: var(--accent-magenta); background: rgba(255, 0, 128, 0.1);">
+              <svg class="w-8 h-8 neon-magenta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-['Orbitron'] text-lg font-bold tracking-wider mb-2">SURVIVAL PROTOCOL</h3>
+              <p class="text-sm mb-3" style="color: var(--fg-muted)">One wrong answer ends the session. How long can you last?</p>
+              <div class="flex gap-4 text-xs">
+                <span style="color: var(--accent-magenta)">No time limit</span>
+                <span style="color: var(--fg-muted)">Unlimited questions</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classic Mode -->
+        <div class="hub-card" onclick="startQuiz('classic')">
+          <div class="relative z-10 flex items-start gap-4">
+            <div class="w-16 h-16 flex items-center justify-center border" style="border-color: var(--accent-green); background: rgba(0, 255, 136, 0.1);">
+              <svg class="w-8 h-8 neon-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-['Orbitron'] text-lg font-bold tracking-wider mb-2">CLASSIC PROTOCOL</h3>
+              <p class="text-sm mb-3" style="color: var(--fg-muted)">Standard assessment. No pressure, just knowledge.</p>
+              <div class="flex gap-4 text-xs">
+                <span style="color: var(--accent-green)">No time limit</span>
+                <span style="color: var(--fg-muted)">Questions: 15</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quiz Game -->
+  <section id="quiz-game" class="page-section pt-20">
+    <div class="max-w-4xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <button onclick="confirmExit()" class="text-sm flex items-center gap-2" style="color: var(--fg-muted)">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          Exit
+        </button>
+        <div class="flex items-center gap-4">
+          <span class="text-sm" style="color: var(--fg-muted)">Score:</span>
+          <span class="font-['Orbitron'] text-xl neon-cyan" id="quiz-score">0</span>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="mb-8">
+        <div class="flex justify-between text-xs mb-2" style="color: var(--fg-muted)">
+          <span id="quiz-progress-text">Question 1 of 10</span>
+          <span id="quiz-timer" class="neon-cyan">--:--</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="quiz-progress" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Question -->
+      <div class="card p-6 md:p-8 mb-6">
+        <p class="text-xs tracking-wider mb-4" style="color: var(--accent-magenta)" id="quiz-category">CATEGORY</p>
+        <h3 class="text-lg md:text-xl leading-relaxed" id="quiz-question">Loading question...</h3>
+      </div>
+
+      <!-- Options -->
+      <div class="space-y-3" id="quiz-options">
+        <!-- Options rendered here -->
+      </div>
+
+      <!-- Next Button -->
+      <div class="mt-6 text-right">
+        <button class="btn-cyber hidden" id="next-btn" onclick="nextQuestion()">
+          NEXT QUESTION
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quiz Results -->
+  <section id="quiz-results" class="page-section pt-20">
+    <div class="max-w-2xl mx-auto text-center">
+      <h2 class="font-['Orbitron'] text-2xl md:text-3xl font-bold tracking-wider mb-2" id="results-title">ASSESSMENT COMPLETE</h2>
+      <p class="text-sm mb-8" style="color: var(--fg-muted)" id="results-subtitle">Your performance has been analyzed</p>
+
+      <div class="card p-8 mb-8">
+        <p class="text-xs tracking-wider mb-4" style="color: var(--fg-muted)">FINAL SCORE</p>
+        <p class="font-['Orbitron'] text-5xl md:text-6xl font-black mb-4" id="final-score">0</p>
+        <div class="flex justify-center gap-8 text-sm">
+          <div>
+            <p style="color: var(--fg-muted)">Correct</p>
+            <p class="neon-green text-xl" id="correct-count">0</p>
+          </div>
+          <div>
+            <p style="color: var(--fg-muted)">Wrong</p>
+            <p class="neon-red text-xl" id="wrong-count">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Motivational Quote -->
+      <div class="card p-6 mb-8 text-left">
+        <p class="text-xs tracking-wider mb-3 neon-magenta">SYSTEM MESSAGE</p>
+        <p class="text-lg italic" id="motivational-quote">"Loading..."</p>
+        <p class="text-sm mt-2" style="color: var(--fg-muted)" id="quote-source">— System</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button class="btn-cyber" onclick="showSection('quiz-mode')">TRY AGAIN</button>
+        <button class="btn-cyber btn-magenta" onclick="showSection('hub')">RETURN TO HUB</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Snake Game -->
+  <section id="snake" class="page-section pt-20">
+    <div class="max-w-4xl mx-auto">
+      <button onclick="showSection('hub')" class="mb-8 text-sm flex items-center gap-2" style="color: var(--fg-muted)">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Return to Hub
+      </button>
+
+      <div class="text-center mb-8">
+        <h2 class="font-['Orbitron'] text-2xl md:text-3xl font-bold tracking-wider mb-2 neon-green">SERPENT PROTOCOL</h2>
+        <p class="text-sm" style="color: var(--fg-muted)">Neural reflex training simulation</p>
+      </div>
+
+      <div class="flex flex-col lg:flex-row gap-8 items-start justify-center">
+        <div>
+          <canvas id="snake-canvas" width="400" height="400"></canvas>
+          <div class="flex justify-between mt-4">
+            <div>
+              <span class="text-xs" style="color: var(--fg-muted)">SCORE:</span>
+              <span class="font-['Orbitron'] text-xl neon-cyan ml-2" id="snake-score">0</span>
+            </div>
+            <div>
+              <span class="text-xs" style="color: var(--fg-muted)">BEST:</span>
+              <span class="font-['Orbitron'] text-xl neon-magenta ml-2" id="snake-high">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-6 w-full lg:w-64">
+          <h3 class="font-['Orbitron'] text-sm font-bold tracking-wider mb-4 neon-cyan">CONTROLS</h3>
+          <div class="space-y-2 text-sm" style="color: var(--fg-muted)">
+            <p><span class="neon-green">WASD</span> or <span class="neon-green">Arrow Keys</span></p>
+            <p>Move serpent</p>
+            <p class="mt-4"><span class="neon-magenta">SPACE</span></p>
+            <p>Pause/Resume</p>
+          </div>
+          <button class="btn-cyber w-full mt-6" onclick="startSnake()">START GAME</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Calculator -->
+  <section id="calculator" class="page-section pt-20">
+    <div class="max-w-md mx-auto">
+      <button onclick="showSection('hub')" class="mb-8 text-sm flex items-center gap-2" style="color: var(--fg-muted)">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Return to Hub
+      </button>
+
+      <h2 class="font-['Orbitron'] text-2xl font-bold tracking-wider mb-2 neon-orange">CALCULATION UNIT</h2>
+      <p class="text-sm mb-8" style="color: var(--fg-muted)">Arithmetic processing module</p>
+
+      <div class="card p-4">
+        <!-- Display -->
+        <div class="bg-black p-4 mb-4 border" style="border-color: var(--border)">
+          <p class="text-right text-xs" style="color: var(--fg-muted); min-height: 1rem;" id="calc-history"></p>
+          <p class="text-right font-['Orbitron'] text-3xl neon-cyan" id="calc-display">0</p>
+        </div>
+
+        <!-- Buttons -->
+        <div class="grid grid-cols-4 gap-2">
+          <button class="calc-btn" onclick="calcClear()">C</button>
+          <button class="calc-btn" onclick="calcBackspace()">DEL</button>
+          <button class="calc-btn" onclick="calcPercent()">%</button>
+          <button class="calc-btn operator" onclick="calcOperator('/')">/</button>
+          
+          <button class="calc-btn" onclick="calcNumber('7')">7</button>
+          <button class="calc-btn" onclick="calcNumber('8')">8</button>
+          <button class="calc-btn" onclick="calcNumber('9')">9</button>
+          <button class="calc-btn operator" onclick="calcOperator('*')">x</button>
+          
+          <button class="calc-btn" onclick="calcNumber('4')">4</button>
+          <button class="calc-btn" onclick="calcNumber('5')">5</button>
+          <button class="calc-btn" onclick="calcNumber('6')">6</button>
+          <button class="calc-btn operator" onclick="calcOperator('-')">-</button>
+          
+          <button class="calc-btn" onclick="calcNumber('1')">1</button>
+          <button class="calc-btn" onclick="calcNumber('2')">2</button>
+          <button class="calc-btn" onclick="calcNumber('3')">3</button>
+          <button class="calc-btn operator" onclick="calcOperator('+')">+</button>
+          
+          <button class="calc-btn" onclick="calcToggleSign()">+/-</button>
+          <button class="calc-btn" onclick="calcNumber('0')">0</button>
+          <button class="calc-btn" onclick="calcDecimal()">.</button>
+          <button class="calc-btn equals" onclick="calcEquals()">=</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chatbot 1 -->
+  <section id="chatbot1" class="page-section pt-20">
+    <div class="max-w-2xl mx-auto">
+      <button onclick="showSection('hub')" class="mb-8 text-sm flex items-center gap-2" style="color: var(--fg-muted)">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Return to Hub
+      </button>
+
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 flex items-center justify-center border" style="border-color: var(--accent-cyan); background: rgba(0, 229, 255, 0.1);">
+          <span class="font-['Orbitron'] text-sm neon-cyan">U7</span>
+        </div>
+        <div>
+          <h2 class="font-['Orbitron'] text-xl font-bold tracking-wider neon-cyan">UNIT-7 INTERFACE</h2>
+          <p class="text-xs" style="color: var(--fg-muted)">Operational Assistant Module</p>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="h-80 overflow-y-auto p-4" id="chat1-messages">
+          <div class="chat-message bot">
+            <p class="text-sm">Greetings, operator. UNIT-7 online. How may I assist with platform operations today?</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <p class="text-xs mb-2" style="color: var(--fg-muted)">Quick Queries:</p>
+        <div class="grid grid-cols-2 gap-2" id="chat1-queries">
+          <!-- Queries rendered here -->
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="chat1-input" placeholder="Enter query..." class="flex-1 bg-transparent border p-3 text-sm" style="border-color: var(--border)" onkeypress="handleChatKeypress(event, 1)">
+        <button class="btn-cyber" onclick="sendChatMessage(1)">SEND</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chatbot 2 -->
+  <section id="chatbot2" class="page-section pt-20">
+    <div class="max-w-2xl mx-auto">
+      <button onclick="showSection('hub')" class="mb-8 text-sm flex items-center gap-2" style="color: var(--fg-muted)">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Return to Hub
+      </button>
+
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 flex items-center justify-center border" style="border-color: var(--accent-magenta); background: rgba(255, 0, 128, 0.1);">
+          <span class="font-['Orbitron'] text-sm neon-magenta">N6</span>
+        </div>
+        <div>
+          <h2 class="font-['Orbitron'] text-xl font-bold tracking-wider neon-magenta">MNV-6 AI</h2>
+          <p class="text-xs" style="color: var(--fg-muted)">Advanced Query Processor</p>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="h-80 overflow-y-auto p-4" id="chat2-messages">
+          <div class="chat-message bot">
+            <p class="text-sm">MNV-6 AI initialized. I possess comprehensive knowledge of this platform's architecture. What information do you require?</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <p class="text-xs mb-2" style="color: var(--fg-muted)">Quick Queries:</p>
+        <div class="grid grid-cols-2 gap-2" id="chat2-queries">
+          <!-- Queries rendered here -->
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="chat2-input" placeholder="Enter query..." class="flex-1 bg-transparent border p-3 text-sm" style="border-color: var(--border)" onkeypress="handleChatKeypress(event, 2)">
+        <button class="btn-cyber btn-magenta" onclick="sendChatMessage(2)">SEND</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ==================== DATA ====================
+    
+    // Quiz Questions
+    const quizQuestions = [
+      { category: "SCIENCE", question: "What is the chemical symbol for gold?", options: ["Au", "Ag", "Fe", "Cu"], correct: 0 },
+      { category: "TECHNOLOGY", question: "What does CPU stand for?", options: ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Core Processing Unit"], correct: 0 },
+      { category: "HISTORY", question: "In what year did World War II end?", options: ["1943", "1944", "1945", "1946"], correct: 2 },
+      { category: "GEOGRAPHY", question: "What is the capital of Japan?", options: ["Seoul", "Beijing", "Tokyo", "Bangkok"], correct: 2 },
+      { category: "SCIENCE", question: "What planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Saturn"], correct: 1 },
+      { category: "LITERATURE", question: "Who wrote '1984'?", options: ["Aldous Huxley", "George Orwell", "Ray Bradbury", "Philip K. Dick"], correct: 1 },
+      { category: "TECHNOLOGY", question: "What programming language was created by James Gosling?", options: ["Python", "C++", "Java", "JavaScript"], correct: 2 },
+      { category: "MATH", question: "What is the value of Pi (approx)?", options: ["3.14159", "2.71828", "1.41421", "1.73205"], correct: 0 },
+      { category: "SCIENCE", question: "What is the hardest natural substance on Earth?", options: ["Titanium", "Diamond", "Tungsten", "Quartz"], correct: 1 },
+      { category: "HISTORY", question: "Who was the first person to walk on the Moon?", options: ["Buzz Aldrin", "Yuri Gagarin", "Neil Armstrong", "John Glenn"], correct: 2 },
+      { category: "GEOGRAPHY", question: "What is the largest ocean on Earth?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], correct: 3 },
+      { category: "TECHNOLOGY", question: "What does HTML stand for?", options: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Transfer Markup Language", "Home Tool Markup Language"], correct: 0 },
+      { category: "SCIENCE", question: "What is the speed of light (approx in km/s)?", options: ["300,000", "150,000", "500,000", "200,000"], correct: 0 },
+      { category: "LITERATURE", question: "Who wrote 'Do Androids Dream of Electric Sheep?'", options: ["Isaac Asimov", "Philip K. Dick", "William Gibson", "Neal Stephenson"], correct: 1 },
+      { category: "MATH", question: "What is 15 squared?", options: ["200", "215", "225", "250"], correct: 2 },
+      { category: "HISTORY", question: "The Renaissance period began in which country?", options: ["France", "England", "Italy", "Spain"], correct: 2 },
+      { category: "SCIENCE", question: "What gas do plants absorb from the atmosphere?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], correct: 2 },
+      { category: "TECHNOLOGY", question: "What year was the first iPhone released?", options: ["2005", "2006", "2007", "2008"], correct: 2 },
+      { category: "GEOGRAPHY", question: "What is the smallest country in the world?", options: ["Monaco", "San Marino", "Vatican City", "Liechtenstein"], correct: 2 },
+      { category: "LITERATURE", question: "Who wrote 'Blade Runner' source material?", options: ["Ray Bradbury", "Philip K. Dick", "William Gibson", "Isaac Asimov"], correct: 1 }
+    ];
+
+    // Motivational Quotes
+    const motivationalQuotes = [
+      { quote: "I've seen things you people wouldn't believe. All those moments will be lost in time, like tears in rain.", source: "Roy Batty" },
+      { quote: "The light that burns twice as bright burns half as long.", source: "Eldon Tyrell" },
+      { quote: "More human than human is our motto.", source: "Tyrell Corporation" },
+      { quote: "It's not an easy thing to meet your maker.", source: "Roy Batty" },
+      { quote: "Quite an experience to live in fear, isn't it? That's what it is to be a slave.", source: "Roy Batty" },
+      { quote: "If only you could see what I've seen with your eyes.", source: "Roy Batty" },
+      { quote: "Sometimes to love someone, you got to be a stranger.", source: "Deckard" },
+      { quote: "Dying for the right cause is the most human thing we can do.", source: "Freysa" },
+      { quote: "All the best memories are hers. The work is done. I'm done.", source: "K" },
+      { quote: "We're all just looking out for something real.", source: "System" },
+      { quote: "Excellence is not a destination but a continuous journey.", source: "System" },
+      { quote: "Every test makes you stronger. Every failure teaches wisdom.", source: "System" },
+      { quote: "The boundary between success and failure is persistence.", source: "System" },
+      { quote: "Your potential is limited only by your willingness to try.", source: "System" }
+    ];
+
+    // Chatbot Queries
+    const chatbot1Queries = [
+      { query: "What is the QUIZIMANIA?", response: "QUIZIMANIA is a comprehensive neural interface system offering quiz protocols, arcade simulations, and utility modules designed to test and enhance cognitive performance." },
+      { query: "How do I start a quiz?", response: "Navigate to the QUIZ PROTOCOL from the main hub, then select your preferred mode: SPEED (timed), SURVIVAL (one-life), or CLASSIC (relaxed). The system will guide you through the rest." },
+      { query: "What quiz modes are available?", response: "Three protocols exist: SPEED PROTOCOL (15 seconds per question, 10 questions), SURVIVAL PROTOCOL (unlimited questions, one wrong ends it), and CLASSIC PROTOCOL (15 questions, no time pressure)." },
+      { query: "How is scoring calculated?", response: "Each correct answer awards points based on mode difficulty. SPEED mode offers bonus points for quick responses. SURVIVAL mode increases points per question as you progress. CLASSIC mode offers standard points." },
+      { query: "What is the Snake game?", response: "SERPENT PROTOCOL is a neural reflex training simulation. Control a data serpent to consume nodes, growing in length. Collision with walls or self terminates the session." },
+      { query: "How do I play Snake?", response: "Use WASD or Arrow keys to navigate. SPACE pauses the simulation. Each consumed node increases your score by 10 points. Avoid collisions to maintain your session." },
+      { query: "What is the calculator for?", response: "The CALCULATION UNIT provides arithmetic processing for basic mathematical operations: addition, subtraction, multiplication, division, and percentage calculations." },
+      { query: "How do I save my progress?", response: "Session data including high scores and statistics are stored locally in your browser's memory. The system tracks your total sessions and best performances." },
+      { query: "Who are the chatbots?", response: "Two AI interfaces operate on this platform: UNIT-7 (operational assistant for basic queries) and MNV-6 AI (advanced processor with deeper system knowledge)." },
+      { query: "Can I switch between modules?", response: "Affirmative. Use the navigation button at the top left of any interface to return to the main hub, then select your desired module." }
+    ];
+
+    const chatbot2Queries = [
+      { query: "Explain the scoring system", response: "The scoring algorithm varies by protocol. SPEED: Base 100 points + time bonus (up to 50). SURVIVAL: Progressive multiplier (100 x level). CLASSIC: Fixed 100 points per correct answer. Maximum theoretical score varies by mode." },
+      { query: "What is the highest possible score?", response: "SPEED maximum: 1500 points (perfect score with max time bonuses). SURVIVAL: Theoretically unlimited. CLASSIC maximum: 1500 points. These represent optimal performance thresholds." },
+      { query: "How does difficulty scale?", response: "Question difficulty adapts dynamically in SURVIVAL mode. SPEED and CLASSIC modes pull from a balanced pool. The system tracks performance patterns to optimize challenge." },
+      { query: "Tell me about the questions", response: "The question database covers multiple knowledge domains: Science, Technology, History, Geography, Literature, and Mathematics. Questions are randomly selected to ensure variety across sessions." },
+      { query: "What's the Survival strategy?", response: "Optimal SURVIVAL strategy: Read carefully (no time limit), eliminate obvious wrong answers, trust your first instinct unless certain of error. Consistency outperforms speed in this protocol." },
+      { query: "Speed mode tips?", response: "SPEED optimization: Quick reading, pattern recognition for obvious answers, don't second-guess correct responses. Time management is crucial - 15 seconds maximum per question." },
+      { query: "System requirements?", response: "QUIZIMANIA operates on modern web browsers (Chrome 80+, Firefox 75+, Safari 13+, Edge 80+). JavaScript must be enabled. Optimal resolution: 1280x720 or higher." },
+      { query: "Data privacy policy?", response: "All session data is stored locally on your device. No external transmission occurs. The platform operates entirely client-side. Your cognitive performance data remains private." },
+      { query: "Technical architecture?", response: "The platform utilizes vanilla JavaScript with Tailwind CSS for styling. No external frameworks required. Architecture follows modular design patterns for maintainability and performance." },
+      { query: "Future updates planned?", response: "Roadmap includes: Additional quiz categories, multiplayer protocols, achievement system, customizable themes, and expanded question database. Development is ongoing." }
+    ];
+
+    // ==================== STATE ====================
+    let currentSection = 'hub';
+    let quizMode = '';
+    let quizCurrentQuestion = 0;
+    let quizScore = 0;
+    let quizCorrect = 0;
+    let quizWrong = 0;
+    let quizTotalQuestions = 0;
+    let quizTimer = null;
+    let quizTimeLeft = 0;
+    let quizAnswered = false;
+    let currentQuestions = [];
+
+    let calcDisplay = '0';
+    let calcPreviousValue = null;
+    let calcOperatorValue = null;
+    let calcWaitingForOperand = false;
+
+    let snakeGame = null;
+    let snakeInterval = null;
+    let snakeScore = 0;
+    let snakeHighScore = 0;
+
+    let totalSessions = 0;
+    let highScore = 0;
+
+    // ==================== NAVIGATION ====================
+    function showSection(sectionId) {
+      document.querySelectorAll('.page-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      
+      const targetSection = document.getElementById(sectionId);
+      if (targetSection) {
+        targetSection.classList.add('active');
+        currentSection = sectionId;
+        
+        // Initialize specific sections
+        if (sectionId === 'snake') {
+          initSnake();
+        }
+        if (sectionId === 'chatbot1') {
+          renderChatQueries(1);
+        }
+        if (sectionId === 'chatbot2') {
+          renderChatQueries(2);
+        }
+      }
+      
+      window.scrollTo(0, 0);
+    }
+
+    // ==================== QUIZ ====================
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function startQuiz(mode) {
+      quizMode = mode;
+      quizCurrentQuestion = 0;
+      quizScore = 0;
+      quizCorrect = 0;
+      quizWrong = 0;
+      quizAnswered = false;
+      
+      currentQuestions = shuffleArray(quizQuestions);
+      
+      switch(mode) {
+        case 'speed':
+          quizTotalQuestions = 10;
+          currentQuestions = currentQuestions.slice(0, 10);
+          break;
+        case 'survival':
+          quizTotalQuestions = currentQuestions.length;
+          break;
+        case 'classic':
+          quizTotalQuestions = 15;
+          currentQuestions = currentQuestions.slice(0, 15);
+          break;
+      }
+      
+      totalSessions++;
+      updateStats();
+      
+      showSection('quiz-game');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      if (quizCurrentQuestion >= quizTotalQuestions) {
+        endQuiz();
+        return;
+      }
+      
+      quizAnswered = false;
+      const question = currentQuestions[quizCurrentQuestion];
+      
+      document.getElementById('quiz-category').textContent = question.category;
+      document.getElementById('quiz-question').textContent = question.question;
+      document.getElementById('quiz-progress-text').textContent = `Question ${quizCurrentQuestion + 1} of ${quizTotalQuestions}`;
+      document.getElementById('quiz-progress').style.width = `${((quizCurrentQuestion) / quizTotalQuestions) * 100}%`;
+      document.getElementById('next-btn').classList.add('hidden');
+      
+      // Render options
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = question.options.map((opt, idx) => `
+        <button class="quiz-option w-full text-left" onclick="selectAnswer(${idx})" data-index="${idx}">
+          <span class="font-['Orbitron'] text-xs mr-3" style="color: var(--accent-cyan)">${String.fromCharCode(65 + idx)}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+      
+      // Start timer for speed mode
+      if (quizMode === 'speed') {
+        quizTimeLeft = 15;
+        updateTimer();
+        if (quizTimer) clearInterval(quizTimer);
+        quizTimer = setInterval(() => {
+          quizTimeLeft--;
+          updateTimer();
+          if (quizTimeLeft <= 0) {
+            clearInterval(quizTimer);
+            if (!quizAnswered) {
+              timeUp();
+            }
+          }
+        }, 1000);
+      } else {
+        document.getElementById('quiz-timer').textContent = '--:--';
+      }
+    }
+
+    function updateTimer() {
+      const timerEl = document.getElementById('quiz-timer');
+      timerEl.textContent = `00:${quizTimeLeft.toString().padStart(2, '0')}`;
+      
+      if (quizTimeLeft <= 5) {
+        timerEl.classList.add('timer-critical');
+      } else {
+        timerEl.classList.remove('timer-critical');
+      }
+    }
+
+    function selectAnswer(index) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      
+      if (quizTimer) clearInterval(quizTimer);
+      
+      const question = currentQuestions[quizCurrentQuestion];
+      const options = document.querySelectorAll('.quiz-option');
+      
+      options.forEach((opt, idx) => {
+        opt.classList.remove('selected');
+        if (idx === question.correct) {
+          opt.classList.add('correct');
+        } else if (idx === index && idx !== question.correct) {
+          opt.classList.add('wrong');
+        }
+      });
+      
+      if (index === question.correct) {
+        quizCorrect++;
+        if (quizMode === 'speed') {
+          quizScore += 100 + (quizTimeLeft * 3);
+        } else if (quizMode === 'survival') {
+          quizScore += 100 * (quizCorrect);
+        } else {
+          quizScore += 100;
+        }
+        document.getElementById('quiz-score').textContent = quizScore;
+      } else {
+        quizWrong++;
+        if (quizMode === 'survival') {
+          endQuiz();
+          return;
+        }
+      }
+      
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function timeUp() {
+      quizAnswered = true;
+      quizWrong++;
+      
+      const question = currentQuestions[quizCurrentQuestion];
+      const options = document.querySelectorAll('.quiz-option');
+      
+      options.forEach((opt, idx) => {
+        if (idx === question.correct) {
+          opt.classList.add('correct');
+        }
+      });
+      
+      if (quizMode === 'survival') {
+        endQuiz();
+        return;
+      }
+      
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      quizCurrentQuestion++;
+      loadQuestion();
+    }
+
+    function endQuiz() {
+      if (quizTimer) clearInterval(quizTimer);
+      
+      if (quizScore > highScore) {
+        highScore = quizScore;
+        updateStats();
+      }
+      
+      document.getElementById('final-score').textContent = quizScore;
+      document.getElementById('correct-count').textContent = quizCorrect;
+      document.getElementById('wrong-count').textContent = quizWrong;
+      
+      // Set title based on performance
+      const percentage = quizTotalQuestions > 0 ? (quizCorrect / quizTotalQuestions) * 100 : 0;
+      let title = 'ASSESSMENT COMPLETE';
+      let subtitle = 'Your performance has been analyzed';
+      
+      if (percentage >= 90) {
+        title = 'EXEMPLARY PERFORMANCE';
+        subtitle = 'Outstanding cognitive capability detected';
+      } else if (percentage >= 70) {
+        title = 'COMMENDABLE EFFORT';
+        subtitle = 'Above average results recorded';
+      } else if (percentage >= 50) {
+        title = 'SATISFACTORY';
+        subtitle = 'Standard performance achieved';
+      } else {
+        title = 'RECALIBRATION SUGGESTED';
+        subtitle = 'Additional training recommended';
+      }
+      
+      document.getElementById('results-title').textContent = title;
+      document.getElementById('results-subtitle').textContent = subtitle;
+      
+      // Random motivational quote
+      const quote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+      document.getElementById('motivational-quote').textContent = `"${quote.quote}"`;
+      document.getElementById('quote-source').textContent = `— ${quote.source}`;
+      
+      showSection('quiz-results');
+    }
+
+    function confirmExit() {
+      if (quizTimer) clearInterval(quizTimer);
+      showSection('quiz-mode');
+    }
+
+    // ==================== CALCULATOR ====================
+    function updateCalcDisplay() {
+      document.getElementById('calc-display').textContent = calcDisplay;
+    }
+
+    function calcNumber(num) {
+      if (calcWaitingForOperand) {
+        calcDisplay = num;
+        calcWaitingForOperand = false;
+      } else {
+        calcDisplay = calcDisplay === '0' ? num : calcDisplay + num;
+      }
+      updateCalcDisplay();
+    }
+
+    function calcDecimal() {
+      if (calcWaitingForOperand) {
+        calcDisplay = '0.';
+        calcWaitingForOperand = false;
+      } else if (!calcDisplay.includes('.')) {
+        calcDisplay += '.';
+      }
+      updateCalcDisplay();
+    }
+
+    function calcOperator(op) {
+      const value = parseFloat(calcDisplay);
+      
+      if (calcPreviousValue === null) {
+        calcPreviousValue = value;
+      } else if (calcOperatorValue && !calcWaitingForOperand) {
+        const result = calculate(calcPreviousValue, value, calcOperatorValue);
+        calcDisplay = String(result);
+        calcPreviousValue = result;
+        updateCalcDisplay();
+      }
+      
+      calcOperatorValue = op;
+      calcWaitingForOperand = true;
+      
+      document.getElementById('calc-history').textContent = `${calcPreviousValue} ${op}`;
+    }
+
+    function calculate(a, b, op) {
+      switch(op) {
+        case '+': return a + b;
+        case '-': return a - b;
+        case '*': return a * b;
+        case '/': return b !== 0 ? a / b : 'Error';
+        default: return b;
+      }
+    }
+
+    function calcEquals() {
+      if (!calcOperatorValue || calcPreviousValue === null) return;
+      
+      const value = parseFloat(calcDisplay);
+      const result = calculate(calcPreviousValue, value, calcOperatorValue);
+      
+      document.getElementById('calc-history').textContent = `${calcPreviousValue} ${calcOperatorValue} ${value} =`;
+      calcDisplay = String(result);
+      calcPreviousValue = null;
+      calcOperatorValue = null;
+      calcWaitingForOperand = true;
+      
+      updateCalcDisplay();
+    }
+
+    function calcClear() {
+      calcDisplay = '0';
+      calcPreviousValue = null;
+      calcOperatorValue = null;
+      calcWaitingForOperand = false;
+      document.getElementById('calc-history').textContent = '';
+      updateCalcDisplay();
+    }
+
+    function calcBackspace() {
+      if (calcDisplay.length > 1) {
+        calcDisplay = calcDisplay.slice(0, -1);
+      } else {
+        calcDisplay = '0';
+      }
+      updateCalcDisplay();
+    }
+
+    function calcPercent() {
+      const value = parseFloat(calcDisplay);
+      calcDisplay = String(value / 100);
+      updateCalcDisplay();
+    }
+
+    function calcToggleSign() {
+      const value = parseFloat(calcDisplay);
+      calcDisplay = String(value * -1);
+      updateCalcDisplay();
+    }
+
+    // ==================== SNAKE GAME ====================
+    function initSnake() {
+      const canvas = document.getElementById('snake-canvas');
+      if (!canvas) return;
+      
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0a0a10';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw grid
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.05)';
+      for (let i = 0; i < canvas.width; i += 20) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, canvas.height);
+        ctx.stroke();
+      }
+      for (let i = 0; i < canvas.height; i += 20) {
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(canvas.width, i);
+        ctx.stroke();
+      }
+      
+      document.getElementById('snake-score').textContent = '0';
+      document.getElementById('snake-high').textContent = snakeHighScore;
+    }
+
+    function startSnake() {
+      if (snakeInterval) clearInterval(snakeInterval);
+      
+      const canvas = document.getElementById('snake-canvas');
+      const ctx = canvas.getContext('2d');
+      
+      const gridSize = 20;
+      const gridWidth = canvas.width / gridSize;
+      const gridHeight = canvas.height / gridSize;
+      
+      let snake = [{x: 10, y: 10}];
+      let food = spawnFood();
+      let direction = {x: 1, y: 0};
+      let nextDirection = {x: 1, y: 0};
+      snakeScore = 0;
+      
+      document.getElementById('snake-score').textContent = snakeScore;
+      
+      function spawnFood() {
+        let newFood;
+        do {
+          newFood = {
+            x: Math.floor(Math.random() * gridWidth),
+            y: Math.floor(Math.random() * gridHeight)
+          };
+        } while (snake.some(seg => seg.x === newFood.x && seg.y === newFood.y));
+        return newFood;
+      }
+      
+      function draw() {
+        // Clear
+        ctx.fillStyle = '#0a0a10';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Grid
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.05)';
+        for (let i = 0; i <= canvas.width; i += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, canvas.height);
+          ctx.stroke();
+        }
+        for (let i = 0; i <= canvas.height; i += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(canvas.width, i);
+          ctx.stroke();
+        }
+        
+        // Snake
+        snake.forEach((segment, index) => {
+          const gradient = ctx.createLinearGradient(
+            segment.x * gridSize,
+            segment.y * gridSize,
+            (segment.x + 1) * gridSize,
+            (segment.y + 1) * gridSize
+          );
+          
+          if (index === 0) {
+            gradient.addColorStop(0, '#00e5ff');
+            gradient.addColorStop(1, '#00ff88');
+          } else {
+            const alpha = Math.max(0.3, 1 - (index / snake.length) * 0.7);
+            gradient.addColorStop(0, `rgba(0, 229, 255, ${alpha})`);
+            gradient.addColorStop(1, `rgba(0, 255, 136, ${alpha})`);
+          }
+          
+          ctx.fillStyle = gradient;
+          ctx.fillRect(
+            segment.x * gridSize + 1,
+            segment.y * gridSize + 1,
+            gridSize - 2,
+            gridSize - 2
+          );
+        });
+        
+        // Food
+        ctx.fillStyle = '#ff0080';
+        ctx.shadowColor = '#ff0080';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(
+          food.x * gridSize + gridSize / 2,
+          food.y * gridSize + gridSize / 2,
+          gridSize / 2 - 2,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      
+      function update() {
+        direction = nextDirection;
+        
+        const head = {
+          x: snake[0].x + direction.x,
+          y: snake[0].y + direction.y
+        };
+        
+        // Wall collision
+        if (head.x < 0 || head.x >= gridWidth || head.y < 0 || head.y >= gridHeight) {
+          gameOver();
+          return;
+        }
+        
+        // Self collision
+        if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+          gameOver();
+          return;
+        }
+        
+        snake.unshift(head);
+        
+        // Food collision
+        if (head.x === food.x && head.y === food.y) {
+          snakeScore += 10;
+          document.getElementById('snake-score').textContent = snakeScore;
+          food = spawnFood();
+        } else {
+          snake.pop();
+        }
+        
+        draw();
+      }
+      
+      function gameOver() {
+        clearInterval(snakeInterval);
+        
+        if (snakeScore > snakeHighScore) {
+          snakeHighScore = snakeScore;
+          document.getElementById('snake-high').textContent = snakeHighScore;
+          updateStats();
+        }
+        
+        ctx.fillStyle = 'rgba(5, 5, 8, 0.9)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.font = 'bold 24px Orbitron';
+        ctx.fillStyle = '#ff0080';
+        ctx.textAlign = 'center';
+        ctx.fillText('SESSION TERMINATED', canvas.width / 2, canvas.height / 2 - 20);
+        
+        ctx.font = '16px Orbitron';
+        ctx.fillStyle = '#00e5ff';
+        ctx.fillText(`SCORE: ${snakeScore}`, canvas.width / 2, canvas.height / 2 + 20);
+      }
+      
+      // Controls
+      function handleKeydown(e) {
+        if (currentSection !== 'snake') return;
+        
+        switch(e.key.toLowerCase()) {
+          case 'arrowup':
+          case 'w':
+            if (direction.y !== 1) nextDirection = {x: 0, y: -1};
+            e.preventDefault();
+            break;
+          case 'arrowdown':
+          case 's':
+            if (direction.y !== -1) nextDirection = {x: 0, y: 1};
+            e.preventDefault();
+            break;
+          case 'arrowleft':
+          case 'a':
+            if (direction.x !== 1) nextDirection = {x: -1, y: 0};
+            e.preventDefault();
+            break;
+          case 'arrowright':
+          case 'd':
+            if (direction.x !== -1) nextDirection = {x: 1, y: 0};
+            e.preventDefault();
+            break;
+          case ' ':
+            if (snakeInterval) {
+              clearInterval(snakeInterval);
+              snakeInterval = null;
+              ctx.fillStyle = 'rgba(5, 5, 8, 0.7)';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.font = 'bold 20px Orbitron';
+              ctx.fillStyle = '#00e5ff';
+              ctx.textAlign = 'center';
+              ctx.fillText('PAUSED', canvas.width / 2, canvas.height / 2);
+            } else {
+              snakeInterval = setInterval(update, 100);
+            }
+            e.preventDefault();
+            break;
+        }
+      }
+      
+      document.removeEventListener('keydown', handleKeydown);
+      document.addEventListener('keydown', handleKeydown);
+      
+      draw();
+      snakeInterval = setInterval(update, 100);
+    }
+
+    // ==================== CHATBOTS ====================
+    function renderChatQueries(chatbotId) {
+      const container = document.getElementById(`chat${chatbotId}-queries`);
+      const queries = chatbotId === 1 ? chatbot1Queries : chatbot2Queries;
+      
+      container.innerHTML = queries.map((q, idx) => `
+        <button class="chat-query-btn" onclick="askQuery(${chatbotId}, ${idx})">${q.query}</button>
+      `).join('');
+    }
+
+    function askQuery(chatbotId, queryIndex) {
+      const queries = chatbotId === 1 ? chatbot1Queries : chatbot2Queries;
+      const query = queries[queryIndex];
+      
+      addChatMessage(chatbotId, query.query, 'user');
+      
+      setTimeout(() => {
+        addChatMessage(chatbotId, query.response, 'bot');
+      }, 500);
+    }
+
+    function addChatMessage(chatbotId, text, type) {
+      const container = document.getElementById(`chat${chatbotId}-messages`);
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `chat-message ${type} fade-in`;
+      messageDiv.innerHTML = `<p class="text-sm">${text}</p>`;
+      container.appendChild(messageDiv);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendChatMessage(chatbotId) {
+      const input = document.getElementById(`chat${chatbotId}-input`);
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      addChatMessage(chatbotId, message, 'user');
+      input.value = '';
+      
+      // Find matching query or give default response
+      const queries = chatbotId === 1 ? chatbot1Queries : chatbot2Queries;
+      const found = queries.find(q => 
+        message.toLowerCase().includes(q.query.toLowerCase().split(' ').slice(0, 3).join(' '))
+      );
+      
+      setTimeout(() => {
+        if (found) {
+          addChatMessage(chatbotId, found.response, 'bot');
+        } else {
+          const defaultResponses = [
+            "I don't have specific information on that query. Please try one of the suggested topics.",
+            "That falls outside my current knowledge base. Would you like to know about the quiz protocols, games, or system features?",
+            "My database doesn't contain an exact match for your query. Please rephrase or select from the quick queries above."
+          ];
+          addChatMessage(chatbotId, defaultResponses[Math.floor(Math.random() * defaultResponses.length)], 'bot');
+        }
+      }, 500);
+    }
+
+    function handleChatKeypress(event, chatbotId) {
+      if (event.key === 'Enter') {
+        sendChatMessage(chatbotId);
+      }
+    }
+
+    // ==================== STATS ====================
+    function updateStats() {
+      document.getElementById('total-sessions').textContent = totalSessions;
+      document.getElementById('high-score').textContent = highScore;
+      document.getElementById('snake-best').textContent = snakeHighScore;
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      updateStats();
+    });
+  </script>
+                                                                                  <!-- CHATBOT START -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MNV.io · standalone chat</title>
+    <!-- Minimal styling: fixed size, bottom‑right, clean cyber‑inspired look -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+        }
+        body {
+            background: #0b0e14;
+            min-height: 100vh;
+            /* subtle background grid to mimic the QUIZIMANIA style */
+            background-image: linear-gradient(rgba(0, 255, 249, 0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 255, 249, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* floating button (always visible) */
+        .mnv-chat-button {
+            position: fixed;
+            bottom: 28px;
+            right: 32px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #0f0f1a;
+            border: 2px solid #00fff9;
+            box-shadow: 0 0 20px #00fff9, 0 0 40px rgba(0, 255, 249, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 9999;
+            transition: 0.2s ease;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 1px;
+            color: #00fff9;
+            text-shadow: 0 0 8px cyan;
+            font-family: 'Orbitron', 'Segoe UI', sans-serif;
+            backdrop-filter: blur(4px);
+        }
+        .mnv-chat-button:hover {
+            transform: scale(1.05);
+            background: #1a1a2e;
+            border-color: #ff00ff;
+            box-shadow: 0 0 28px #ff00ff, 0 0 50px rgba(255, 0, 255, 0.3);
+            color: #ff00ff;
+        }
+
+        /* main chat widget container (fixed size, hidden when minimized) */
+        .chat-widget {
+            position: fixed;
+            bottom: 110px;
+            right: 32px;
+            width: 380px;
+            height: 540px;
+            background: #0c0c16;
+            border: 1px solid #00fff9;
+            border-radius: 12px 12px 8px 8px;
+            box-shadow: 0 0 30px rgba(0, 255, 249, 0.3), 0 20px 40px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 10000;
+            transition: opacity 0.2s, transform 0.2s;
+            backdrop-filter: blur(10px);
+            font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+        }
+        .chat-widget.minimized {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        /* header */
+        .chat-header {
+            background: #03030a;
+            padding: 14px 18px;
+            border-bottom: 1px solid #00fff9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #00fff9;
+            text-shadow: 0 0 6px cyan;
+        }
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chat-header-left span {
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            font-size: 1.1rem;
+        }
+        .mnv-badge {
+            background: #ff00ff;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            box-shadow: 0 0 12px magenta;
+        }
+        .minimize-btn {
+            background: transparent;
+            border: 1px solid #00fff9;
+            color: #00fff9;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: 0.2s;
+        }
+        .minimize-btn:hover {
+            background: #00fff9;
+            color: #000;
+            box-shadow: 0 0 18px cyan;
+        }
+
+        /* messages area */
+        .chat-messages {
+            flex: 1;
+            padding: 16px 14px;
+            overflow-y: auto;
+            background: rgba(2, 6, 12, 0.7);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+        /* custom scroll */
+        .chat-messages::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #050505;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #00fff9;
+            border-radius: 4px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 12px 12px 12px 4px;
+            line-height: 1.45;
+            font-size: 0.95rem;
+            word-break: break-word;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+        }
+        .user-message {
+            align-self: flex-end;
+            background: #0f2330;
+            border: 1px solid #00fff9;
+            color: #e0f2fe;
+            border-radius: 12px 12px 4px 12px;
+        }
+        .bot-message {
+            align-self: flex-start;
+            background: #1b1025;
+            border: 1px solid #ff00ff;
+            color: #f0e6ff;
+            border-radius: 4px 12px 12px 12px;
+        }
+
+        .message small {
+            display: block;
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        /* input area */
+        .chat-input-area {
+            background: #03030a;
+            border-top: 1px solid #00fff9;
+            padding: 15px 12px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .chat-input-area input {
+            flex: 1;
+            background: #10101a;
+            border: 1px solid #00fff9;
+            border-radius: 30px;
+            padding: 12px 18px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.15s;
+        }
+        .chat-input-area input:focus {
+            border-color: #ff00ff;
+            box-shadow: 0 0 15px magenta;
+        }
+        .chat-input-area button {
+            background: transparent;
+            border: 1px solid #ff00ff;
+            border-radius: 30px;
+            padding: 10px 22px;
+            color: #ff00ff;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-shadow: 0 0 6px magenta;
+        }
+        .chat-input-area button:hover {
+            background: #ff00ff;
+            color: #000;
+            box-shadow: 0 0 20px magenta;
+        }
+
+        /* small extra */
+        .footer-note {
+            text-align: center;
+            font-size: 0.65rem;
+            color: #4f4f6f;
+            margin-top: 4px;
+            background: #03030a;
+            border-top: 1px dashed #00fff9;
+            padding: 5px;
+        }
+    </style>
+    <!-- include google fonts to match original vibe (optional) -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght=400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- floating MNV.io button -->
+<div class="mnv-chat-button" id="toggleChatBtn">MNV.io</div>
+
+<!-- main chat widget -->
+<div class="chat-widget minimized" id="chatWidget">
+    <!-- header with minimize button -->
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <div class="mnv-badge"></div>
+            <span>MNV-6 CHAT</span>
+        </div>
+        <div class="minimize-btn" id="minimizeChatBtn">−</div>
+    </div>
+
+    <!-- messages container -->
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">
+            <strong>MNV-6 AI</strong> online. Ask me about QUIZIMANIA, modules, or anything.
+            <small>system · ready</small>
+        </div>
+    </div>
+
+    <!-- input + send -->
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="type your message..." autocomplete="off">
+        <button id="sendBtn">SEND</button>
+    </div>
+    <div class="footer-note">⍟ MNV.CORP // secure channel</div>
+</div>
+
+<script>
+    (function() {
+        // ---------- DOM elements ----------
+        const toggleBtn = document.getElementById('toggleChatBtn');
+        const minimizeBtn = document.getElementById('minimizeChatBtn');
+        const chatWidget = document.getElementById('chatWidget');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        // ---------- state ----------
+        let isMinimized = true;   // start minimized (only button visible)
+
+        // toggle main button: open/close (maximize/minimize)
+        function setChatVisible(visible) {
+            if (visible) {
+                chatWidget.classList.remove('minimized');
+                isMinimized = false;
+                // optional focus input
+                chatInput.focus();
+            } else {
+                chatWidget.classList.add('minimized');
+                isMinimized = true;
+            }
+        }
+
+        // event: floating button -> maximize (if minimized) else minimize
+        toggleBtn.addEventListener('click', () => {
+            setChatVisible(isMinimized);   // if minimized -> open (true), else will close
+        });
+
+        // header minimize button -> always minimize
+        minimizeBtn.addEventListener('click', () => {
+            setChatVisible(false);
+        });
+
+        // ---------- keyword-based response system (20+ questions/patterns) ----------
+        // list of patterns (regex) and corresponding answers.
+        // all patterns are case-insensitive
+        const knowledgeBase = [
+            // 1. about QUIZIMANIA itself
+            { pattern: /what (is|are) (the )?quizimania|tell me about (this )?platform|about quizimania/i, 
+              response: "QUIZIMANIA is a multi‑module cyber platform with quiz protocols (speed, survival, classic), SERPENT game, calculator, and two AI chatbots (UNIT‑7 and MNV‑6)." },
+            // 2. speed mode
+            { pattern: /speed (protocol|mode)|how does speed (work|mode)|what is speed/i,
+              response: "SPEED PROTOCOL: 10 questions, 15 seconds each. Time bonus adds to your base score. Quick decisions required." },
+            // 3. survival mode
+            { pattern: /survival (protocol|mode)|how does survival (work|mode)|what is survival/i,
+              response: "SURVIVAL PROTOCOL: unlimited questions, one wrong answer ends the run. Your score multiplier increases per correct answer. No timer." },
+            // 4. classic mode
+            { pattern: /classic (protocol|mode)|what is classic/i,
+              response: "CLASSIC PROTOCOL: 15 questions, no time pressure. Standard 100 points per correct answer." },
+            // 5. serpent / snake game
+            { pattern: /serpent (protocol|game)|snake game|how (do i )?play snake/i,
+              response: "SERPENT PROTOCOL: classic snake. Use WASD or arrows to move. Eat data nodes (pink) to grow +10 points. Avoid walls and yourself." },
+            // 6. calculator
+            { pattern: /calculator|calculation unit|how (does )?calculator work/i,
+              response: "CALCULATION UNIT: arithmetic module with basic operations (+ - × /). It also handles percentages and sign toggle. Very retro." },
+            // 7. chatbot UNIT‑7
+            { pattern: /unit-7|unit 7|first chatbot|what is unit-7/i,
+              response: "UNIT‑7 is the operational assistant. It helps with platform guidance, basic queries, and module explanations." },
+            // 8. MNV‑6 AI / second chatbot
+            { pattern: /mnv-6|mnv 6|second chatbot|advanced ai/i,
+              response: "MNV‑6 AI is the advanced query processor with deeper system knowledge, scoring algorithms, and technical architecture details." },
+            // 9. high score / stats
+            { pattern: /high score|statistics|topman recordroom|what are stats/i,
+              response: "TOPMAN RecordRoom stores total sessions, quiz high score, and snake best. All stored locally in your browser." },
+            // 10. scoring details
+            { pattern: /how (is )?scoring (calculated|works)|explain scoring|point system/i,
+              response: "SPEED: 100 base + (time left×3). SURVIVAL: progressive (100 × level). CLASSIC: 100 per correct. Snake: 10 per node." },
+            // 11. survival strategy
+            { pattern: /survival (tips|strategy)|how to last in survival|survival best/i,
+              response: "Take your time (no timer), eliminate obviously wrong answers, trust first instinct. Consistency beats speed." },
+            // 12. speed tips
+            { pattern: /speed (tips|strategy)|how to do well in speed/i,
+              response: "Read quickly, don't second‑guess, manage the 15s timer. Time bonus is crucial: each second left gives +3 points." },
+            // 13. question categories
+            { pattern: /question (categories|topics)|what kind of questions|domains/i,
+              response: "Categories include: SCIENCE, TECHNOLOGY, HISTORY, GEOGRAPHY, LITERATURE, MATH. Over 20 base questions." },
+            // 14. total questions
+            { pattern: /how many questions|total questions|question pool/i,
+              response: "Currently there are 20+ questions in the pool. Modes pick randomly: 10 (speed), 15 (classic) or unlimited survival." },
+            // 15. who made this? / creator
+            { pattern: /who (created|made|built) this|who is (the )?developer|about lavya/i,
+              response: "Platform core by LAVYA (authentication). Modules designed by MNV.CORP. Ask MNV‑6 for technical details." },
+            // 16. logout / disconnect
+            { pattern: /how (do i )?logout|disconnect sequence|sign out/i,
+              response: "Click the bottom DISCONNECT button (red) on dashboard to return to login. In this widget, just minimize :)" },
+            // 17. easter egg / glitch
+            { pattern: /glitch|tears in rain|blade ?runner|c-beam/i,
+              response: "I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. All those moments will be lost in time, like tears in rain." },
+            // 18. command / prefix
+            { pattern: /what can you do|help|commands|what (should )?i ask/i,
+              response: "Try keywords: speed, survival, serpent, calculator, unit‑7, mnv‑6, scoring, high score, categories, creator, glitch..." },
+            // 19. local data / privacy
+            { pattern: /data privacy|is my data saved|local storage/i,
+              response: "All session data (scores, stats) is stored locally in your browser. No external transmission. Total privacy." },
+            // 20. future updates
+            { pattern: /future updates|roadmap|what('?)s next|planned features/i,
+              response: "Roadmap: multiplayer protocols, achievements, more categories, and customizable themes. Development active." },
+            // 21. bonus: MNV.io meaning
+            { pattern: /what does mnv mean|mnv\.io|mnv corp/i,
+              response: "MNV.CORP / MNV‑6 is the internal cyber brand. Possibly derived from 'MANAV' or 'MNV' core. Mysterious." },
+            // 22. lavya (the user)
+            { pattern: /lavya|who is lavya|operative lavya/i,
+              response: "Operative LAVYA is the authorized user (username). The dashboard displays 'LAVYA' as active operative." },
+        ];
+
+        // fallback responses (random)
+        const fallbacks = [
+            "I'm not sure about that. Try asking about 'speed', 'survival', 'snake', or 'scoring'.",
+            "Query not in my matrix. Perhaps ask about 'calculator' or 'UNIT-7'?",
+            "I don't have that data. Use keywords like 'high score', 'categories', or 'glitch'.",
+            "MNV‑6 core: no match. You can ask about 'future updates', 'privacy', or 'classic mode'."
+        ];
+
+        // helper to add message to chat
+        function addMessage(text, sender = 'user') {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message');
+            msgDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
+
+            const content = document.createElement('span');
+            content.innerHTML = text.replace(/\n/g, '<br>');   // simple line break support
+
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const small = document.createElement('small');
+            small.textContent = sender === 'user' ? 'you · ' + time : 'MNV-6 · ' + time;
+
+            msgDiv.appendChild(content);
+            msgDiv.appendChild(small);
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // process user input using regex keyword matching
+        function generateBotReply(input) {
+            const trimmed = input.trim();
+            if (trimmed === '') return null;
+
+            // iterate through knowledge base
+            for (let entry of knowledgeBase) {
+                if (entry.pattern.test(trimmed)) {
+                    return entry.response;
+                }
+            }
+
+            // default random fallback
+            return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+        }
+
+        // send message handler
+        function handleSend() {
+            const userText = chatInput.value.trim();
+            if (userText === '') return;
+
+            // display user message
+            addMessage(userText, 'user');
+
+            // generate & display bot reply
+            const reply = generateBotReply(userText);
+            setTimeout(() => {
+                addMessage(reply, 'bot');
+            }, 180); // tiny delay feels natural
+
+            chatInput.value = '';
+            chatInput.focus();
+        }
+
+        // event listeners
+        sendBtn.addEventListener('click', handleSend);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSend();
+            }
+        });
+
+        // bonus: when widget becomes visible, ensure input focus if needed
+        chatWidget.addEventListener('transitionend', function(e) {
+            if (!chatWidget.classList.contains('minimized')) {
+                chatInput.focus();
+            }
+        });
+
+        // start minimized (already set by HTML class) -> button active
+        // ensure initial state: widget hidden, button visible
+        // (already class="chat-widget minimized")
+        isMinimized = true;
+
+        // pre-load first bot message (already in HTML). we keep it.
+
+        // optional: add small initial delay to show that it works.
+        // but we'll keep it simple.
+
+        // add some example default questions for new users (via quick reply suggestions) — not required but nice.
+        // we can simulate a welcome after 1 sec? not necessary, but we'll add a second bot message after 2s to hint.
+        setTimeout(() => {
+            if (chatMessages.children.length <= 1) {
+                // only initial, add a tip message from bot
+                const tip = "Try: 'what is speed mode?', 'serpent game', 'scoring', 'glitch' … I respond to keywords.";
+                const msgDiv = document.createElement('div');
+                msgDiv.classList.add('message', 'bot-message');
+                msgDiv.innerHTML = `<span>${tip}</span><small>MNV-6 · hint</small>`;
+                chatMessages.appendChild(msgDiv);
+            }
+        }, 800);
+    })();
+</script>
+
+<!-- 20 hidden questions related to the QUIZIMANIA webpage (meta, but not visible) 
+     they are already embedded in knowledgeBase array patterns and responses above. 
+     the patterns cover at least 20 distinct topics: 
+     1. what is quizimania 
+     2. speed mode 
+     3. survival mode 
+     4. classic mode 
+     5. serpent / snake 
+     6. calculator 
+     7. unit-7 
+     8. mnv-6 
+     9. high score / stats 
+     10. scoring details 
+     11. survival strategy 
+     12. speed tips 
+     13. question categories 
+     14. total questions 
+     15. creator / lavya 
+     16. logout / disconnect 
+     17. glitch / blade runner 
+     18. help / what can you do 
+     19. data privacy 
+     20. future updates 
+     21. mnv meaning 
+     22. lavya operative 
+     so plenty. -->
+</body>
+</html>
+
+                                                                                  <!-- CHATBOT END -->
+             <!-- END DASHBOARD CONTENT                     -->
+            <!-- ========================================= -->
+
+        </main>
+
+        <!-- BOTTOM CENTER LOGOUT BUTTON -->
+        <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+            <button id="logoutBtn" class="group flex items-center gap-2 px-6 py-3 border border-red-500/50 bg-black/80 backdrop-blur-sm rounded-sm hover:bg-red-500/20 transition-all shadow-[0_0_15px_rgba(255,0,0,0.2)]">
+                <i data-lucide="power" class="w-4 h-4 text-red-500 group-hover:shadow-[0_0_10px_rgba(255,0,0,0.5)]"></i>
+                <span class="text-sm font-orbitron text-red-500 tracking-wider">DISCONNECT</span>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Config
+        const VALID_USERNAME = 'Lavya';
+        const VALID_PASSWORD = 'mnvcares';
+       
+
+        // Elements
+        const loginPage = document.getElementById('loginPage');
+        const dashboardPage = document.getElementById('dashboardPage');
+        const loginForm = document.getElementById('loginForm');
+        const errorMsg = document.getElementById('errorMessage');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnArrow = document.getElementById('btnArrow');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const togglePassword = document.getElementById('togglePassword');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // Toggle Password
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            eyeIcon.setAttribute('data-lucide', type === 'text' ? 'eye-off' : 'eye');
+            lucide.createIcons();
+        });
+
+        // Login Logic
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Reset
+            errorMsg.classList.add('hidden');
+            
+            // Loading State
+            btnText.textContent = "VERIFYING...";
+            btnArrow.classList.add('hidden');
+            btnSpinner.classList.remove('hidden');
+            submitBtn.disabled = true;
+
+            await new Promise(r => setTimeout(r, 1500));
+
+            if (usernameInput.value.trim() === VALID_USERNAME && passwordInput.value === VALID_PASSWORD) {
+                // Success
+                loginPage.classList.add('hidden');
+                dashboardPage.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            } else {
+                // Fail
+                btnText.textContent = "INITIATE SEQUENCE";
+                btnArrow.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
+                submitBtn.disabled = false;
+                errorMsg.classList.remove('hidden');
+                
+                // Glitch shake
+                loginForm.parentElement.style.animation = 'glitch 0.3s linear';
+                setTimeout(() => loginForm.parentElement.style.animation = '', 300);
+                
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        });
+
+        // Logout Logic
+        logoutBtn.addEventListener('click', () => {
+            dashboardPage.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+            
+            // Reset Form
+            loginForm.reset();
+            btnText.textContent = "INITIATE SEQUENCE";
+            btnArrow.classList.remove('hidden');
+            btnSpinner.classList.add('hidden');
+            submitBtn.disabled = false;
+            window.scrollTo(0, 0);
+        });
+    </script>
+</body>
+</html>
